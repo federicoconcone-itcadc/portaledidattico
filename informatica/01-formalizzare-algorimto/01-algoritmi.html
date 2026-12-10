@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modulo 01 di Informatica: ciclo del problem solving, risolutore ed esecutore, definizione e proprietà degli algoritmi, enigma delle monete e curve di complessità.">
+    <title>01. Problem Solving e Algoritmi | Informatica</title>
+    
+    <!-- Google Fonts: Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- MathJax 3 per il rendering tipografico delle formule matematiche ($...$) -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <!-- Fogli di stile del portale -->
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/lesson.css">
+    <link rel="stylesheet" href="../../css/exercises.css">
+
+    <!-- Stili esclusivi dei simulatori interattivi del Modulo 01 -->
+    <style>
+        /* Simulatore Bilancia e 7 Monete */
+        .coins-sim-box,
+        .curves-lab-box {
+            background-color: var(--bg-surface);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-md);
+        }
+        .coins-sim-box {
+            border-color: var(--color-info-light);
+        }
+        .sim-title {
+            margin: 0.2rem 0 0 0;
+            font-size: 1.15rem;
+        }
+        .coins-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background-color: var(--bg-page);
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.25rem;
+            border: 1px solid var(--border-subtle);
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+        .control-group label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .control-group select {
+            padding: 0.45rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-strong);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+        }
+        .coins-tray {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin: 1rem 0 1.25rem;
+        }
+        .coin-badge {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 0.95rem;
+            background: linear-gradient(135deg, #FDE047 0%, #EAB308 100%);
+            color: #713F12;
+            border: 2px solid #CA8A04;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.25s ease;
+        }
+        .coin-badge.is-fake-revealed {
+            background: linear-gradient(135deg, #E2E8F0 0%, #94A3B8 100%);
+            color: #0F172A;
+            border-color: #475569;
+            transform: scale(1.1);
+        }
+        .coin-badge.eliminated {
+            opacity: 0.3;
+            transform: scale(0.92);
+        }
+        .coin-badge.found-winner {
+            background: linear-gradient(135deg, #34D399 0%, #059669 100%);
+            color: #FFFFFF;
+            border-color: #047857;
+            transform: scale(1.15);
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.25);
+        }
+        .weigh-counter-pill {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            background-color: var(--bg-code);
+            color: #38BDF8;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+        }
+        .balance-stage {
+            text-align: center;
+            margin: 0.5rem 0;
+        }
+        .balance-stage svg {
+            max-width: 540px;
+        }
+
+        /* Grafico Curve di Complessità */
+        .slider-control-bar {
+            background-color: var(--bg-page);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .slider-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .slider-top-row label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+        .slider-controls-right {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+        .n-value-badge {
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 1rem;
+            background-color: var(--color-info);
+            color: #FFFFFF;
+            padding: 0.25rem 0.8rem;
+            border-radius: 6px;
+        }
+        .preset-pills {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+        .preset-btn {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .preset-btn:hover {
+            border-color: var(--color-info);
+            color: var(--color-info);
+        }
+        input[type="range"].n-slider {
+            width: 100%;
+            accent-color: var(--color-info);
+            cursor: pointer;
+            height: 6px;
+        }
+        .chart-stage {
+            text-align: center;
+            background: var(--bg-page);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid var(--border-subtle);
+        }
+        .chart-stage svg {
+            max-width: 720px;
+        }
+        .curves-metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+        @media (max-width: 640px) {
+            .curves-metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .metric-card-linear {
+            background-color: #FEF2F2;
+            border: 1px solid #FECACA;
+            border-left: 4px solid var(--color-danger);
+            border-radius: var(--radius-md);
+            padding: 0.95rem 1.15rem;
+        }
+        .metric-card-log {
+            background-color: var(--color-success-light);
+            border: 1px solid #A7F3D0;
+            border-left: 4px solid var(--color-success);
+            border-radius: var(--radius-md);
+            padding: 0.95rem 1.15rem;
+        }
+        .metric-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 0.35rem;
+            display: block;
+        }
+        .metric-card-linear .metric-title {
+            color: #991B1B;
+        }
+        .metric-card-log .metric-title {
+            color: #065F46;
+        }
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 1.45rem;
+            font-weight: 800;
+        }
+        .metric-card-linear .metric-value {
+            color: var(--color-danger);
+        }
+        .metric-card-log .metric-value {
+            color: var(--color-success);
+        }
+        .metric-desc {
+            font-size: 0.84rem;
+            margin: 0.35rem 0 0 0;
+        }
+        .metric-card-linear .metric-desc {
+            color: #7F1D1D;
+        }
+        .metric-card-log .metric-desc {
+            color: #064E3B;
+        }
+        .col-prop-name {
+            width: 26%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Intestazione e Barra di Navigazione -->
+    <header class="site-header">
+        <div class="container navbar">
+            <a href="../index.html" class="brand">
+                <span class="brand-accent">&lt;/&gt;</span>
+                <span>Laboratorio Digitale</span>
+            </a>
+            <nav aria-label="Navigazione principale">
+                <ul class="nav-links">
+                    <li><a href="../../index.html">Home</a></li>
+                    <li><a href="../index.html" class="active">Informatica</a></li>
+                    <li><a href="../../sistemi-reti/index.html">Sistemi e Reti</a></li>
+                    <li><a href="../../tpsit/index.html">TPSIT</a></li>
+                    <li><a href="../../ia/index.html">Intelligenza Artificiale</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main>
+        <!-- Intestazione della Lezione -->
+        <section class="hero page-hero-left">
+            <div class="lesson-container">
+                <nav class="breadcrumb" aria-label="Percorso">
+                    <a href="../index.html">Home</a> &nbsp;/&nbsp; 
+                    <a href="index.html">Informatica</a> &nbsp;/&nbsp; 
+                    <span>01. Problem Solving e Algoritmi</span>
+                </nav>
+
+                <span class="hero-badge">Modulo 01 &bull; Fondamenti Logici</span>
+                <h1>Dal Problem Solving all'Algoritmo</h1>
+                <p>
+                    Per quanto un computer possa sembrare intelligente, in realtà si limita ad eseguire istruzioni progettate dagli esseri umani. 
+                    Scopriamo come affrontare un problema con metodo, perché la scelta dell'algoritmo fa la differenza e quali regole garantiscono una soluzione corretta.
+                </p>
+            </div>
+        </section>
+
+        <!-- Corpo della Dispensa -->
+        <div class="lesson-container">
+            
+            <!-- Indice rapido della lezione -->
+            <nav class="lesson-toc" aria-label="Indice degli argomenti">
+                <span class="lesson-toc-title">In questa lezione</span>
+                <ul>
+                    <li><a href="#problem-solving">1. Il Ciclo del Problem Solving</a></li>
+                    <li><a href="#definizione">2. Algoritmo, Monete ed Efficienza</a></li>
+                    <li><a href="#proprieta">3. Proprietà Fondamentali</a></li>
+                </ul>
+            </nav>
+
+            <!-- SEZIONE 1: IL CICLO DEL PROBLEM SOLVING & RISOLUTORE/ESECUTORE -->
+            <section id="problem-solving" class="lesson-section">
+                <h2>1. Il Ciclo del Problem Solving</h2>
+
+                <!-- Anteprima Sezione + QR Code Segnaposto a destra sotto h2 (Sezione 01.1) -->
+                <div class="section-overview-card">
+                    <div class="section-overview-meta">
+                        <span class="section-overview-badge">Sezione 01.1 &bull; Metodo e Ruoli</span>
+                        <p class="section-overview-desc">
+                            Le 5 fasi cicliche per affrontare un problema con metodo, la distinzione tra <strong>Risolutore umano</strong> ed <strong>Esecutore automatico</strong> e lo spettro di astrazione dal linguaggio naturale al codice macchina.
+                        </p>
+                        <div class="section-overview-tags">
+                            <span class="section-tag-pill">5 Fasi Cicliche</span>
+                            <span class="section-tag-pill">Risolutore vs Esecutore</span>
+                            <span class="section-tag-pill">Livelli di Astrazione</span>
+                        </div>
+                    </div>
+                    <div class="section-qr-box">
+                        <!-- SOSTITUISCI QUI L'SVG DEL QR CODE DEFINITIVO (Sezione 01.1: #problem-solving) -->
+                        <svg viewBox="0 0 120 120" role="img" aria-label="QR Code segnaposto Sezione 01.1">
+                            <rect width="120" height="120" rx="6" fill="#FFFFFF"/>
+                            <rect x="10" y="10" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="18" y="18" width="14" height="14" fill="#0F172A"/>
+                            <rect x="80" y="10" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="88" y="18" width="14" height="14" fill="#0F172A"/>
+                            <rect x="10" y="80" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="18" y="88" width="14" height="14" fill="#0F172A"/>
+                            <rect x="48" y="12" width="8" height="8" fill="#0F172A"/>
+                            <rect x="64" y="12" width="8" height="16" fill="#0F172A"/>
+                            <rect x="48" y="28" width="12" height="8" fill="#0F172A"/>
+                            <rect x="12" y="48" width="16" height="8" fill="#0F172A"/>
+                            <rect x="34" y="54" width="8" height="16" fill="#0F172A"/>
+                            <rect x="12" y="64" width="14" height="8" fill="#0F172A"/>
+                            <rect x="46" y="46" width="28" height="28" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                            <text x="60" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10" fill="#2563EB">01.1</text>
+                            <rect x="82" y="48" width="10" height="14" fill="#0F172A"/>
+                            <rect x="100" y="52" width="10" height="18" fill="#0F172A"/>
+                            <rect x="48" y="82" width="14" height="8" fill="#0F172A"/>
+                            <rect x="68" y="80" width="12" height="12" fill="#0F172A"/>
+                            <rect x="86" y="80" width="24" height="8" fill="#0F172A"/>
+                            <rect x="48" y="98" width="24" height="12" fill="#0F172A"/>
+                            <rect x="80" y="96" width="12" height="14" fill="#0F172A"/>
+                            <rect x="98" y="96" width="12" height="14" fill="#0F172A"/>
+                        </svg>
+                        <span class="section-qr-caption">QR Segnaposto<br>Sezione 01.1</span>
+                    </div>
+                </div>
+
+                <p>
+                    Ogni giorno, di fronte a una difficoltà o a un obiettivo da raggiungere, applichiamo il <strong>problem solving</strong>: 
+                    un metodo strutturato che ci aiuta a individuare quali risorse abbiamo a disposizione e quali azioni compiere, 
+                    in una precisa sequenza, per arrivare alla soluzione.
+                </p>
+
+                <!-- Diagramma Vettoriale SVG: Ciclo del Problem Solving -->
+                <div class="diagram-card">
+                    <svg viewBox="0 0 760 310" width="100%" height="auto" role="img" aria-label="Diagramma circolare delle 5 fasi del ciclo del problem solving">
+                        <defs>
+                            <marker id="arrow-ps" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+                            </marker>
+                        </defs>
+
+                        <!-- Nodo Centrale -->
+                        <rect x="275" y="128" width="210" height="54" rx="27" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>
+                        <text x="380" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#92400E">CICLO DEL</text>
+                        <text x="380" y="169" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="13" fill="#92400E">PROBLEM SOLVING</text>
+
+                        <!-- 1. TOP: Identificare il problema -->
+                        <rect x="285" y="16" width="190" height="62" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                        <text x="380" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" fill="#2563EB">FASE 01</text>
+                        <text x="380" y="61" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#1E293B">Identificare il problema</text>
+
+                        <!-- Freccia 1 -> 2 -->
+                        <path d="M 480 47 L 640 47 L 640 85" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-ps)"/>
+
+                        <!-- 2. RIGHT: Analizzare i dati -->
+                        <rect x="545" y="95" width="190" height="62" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                        <text x="640" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" fill="#2563EB">FASE 02</text>
+                        <text x="640" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#1E293B">Analizzare i dati</text>
+
+                        <!-- Freccia 2 -> 3 -->
+                        <path d="M 640 162 L 640 250 L 580 250" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-ps)"/>
+
+                        <!-- 3. BOTTOM RIGHT: Trovare un'idea -->
+                        <rect x="395" y="220" width="175" height="62" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                        <text x="482" y="246" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" fill="#2563EB">FASE 03</text>
+                        <text x="482" y="265" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#1E293B">Trovare un'idea</text>
+
+                        <!-- Freccia 3 -> 4 -->
+                        <line x1="390" y1="251" x2="365" y2="251" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-ps)"/>
+
+                        <!-- 4. BOTTOM LEFT: Realizzare l'idea -->
+                        <rect x="180" y="220" width="175" height="62" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                        <text x="267" y="246" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" fill="#2563EB">FASE 04</text>
+                        <text x="267" y="265" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#1E293B">Realizzare l'idea</text>
+
+                        <!-- Freccia 4 -> 5 -->
+                        <path d="M 175 250 L 120 250 L 120 167" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-ps)"/>
+
+                        <!-- 5. LEFT: Verificare i risultati -->
+                        <rect x="25" y="95" width="190" height="62" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+                        <text x="120" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" fill="#059669">FASE 05</text>
+                        <text x="120" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#065F46">Verificare i risultati</text>
+
+                        <!-- Freccia 5 -> 1 -->
+                        <path d="M 120 90 L 120 47 L 275 47" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-ps)"/>
+                    </svg>
+                    <div class="diagram-caption">Figura 1: Le 5 fasi cicliche del Problem Solving. Se la verifica finale non soddisfa l'obiettivo, il ciclo riparte.</div>
+                </div>
+
+                <!-- Esempio pratico collassabile dal ciclo del problem solving -->
+                <details class="teacher-accordion">
+                    <summary>
+                        <span>Esempio Pratico Guidato: Applichiamo il Ciclo a un Problema Quotidiano</span>
+                        <span class="accordion-summary-right">
+                            <span class="accordion-badge">La Pasta al Pomodoro</span>
+                            <span class="accordion-icon">&#9660;</span>
+                        </span>
+                    </summary>
+                    <div class="accordion-body">
+                        <p>
+                            Immaginiamo di voler risolvere un problema concreto: <strong>preparare un piatto di pasta al pomodoro</strong>. Ecco come si traduce nelle 5 fasi del ciclo:
+                        </p>
+                        <ul class="styled-list no-margin-bottom">
+                            <li><strong>1. Identificare il problema:</strong> Abbiamo fame e vogliamo ottenere un piatto di pasta al pomodoro pronta da mangiare.</li>
+                            <li><strong>2. Analizzare i dati (Risorse):</strong> Controlliamo gli ingredienti e gli strumenti a disposizione in cucina (pasta, passata di pomodoro, olio, sale, acqua, pentola, fornello).</li>
+                            <li><strong>3. Trovare un'idea (Strategia):</strong> Decidiamo di seguire la ricetta tradizionale separando la cottura della pasta dalla preparazione del condimento.</li>
+                            <li><strong>4. Realizzare l'idea (Esecuzione):</strong> Mettiamo a bollire l'acqua salata, buttiamo la pasta, prepariamo il sugo, scoliamo e condiamo.</li>
+                            <li><strong>5. Verificare i risultati (Collaudo):</strong> Assaggiamo il piatto: la cottura e il sapore sono corretti? Se sì, il problema è risolto; altrimenti correggiamo (es. aggiungiamo un pizzico di sale).</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <h3>Risolutore ed Esecutore</h3>
+                <p>
+                    Nel passaggio dall'idea alla realizzazione automatica entrano in gioco due figure distinte con ruoli complementari:
+                </p>
+                <div class="box-definition">
+                    <span class="box-definition-title">Distinzione Fondamentale: Risolutore vs Esecutore</span>
+                    <ul class="styled-list no-margin-bottom">
+                        <li><strong>Il Risolutore (Umano):</strong> È colui che analizza il problema, applica il <em>problem solving</em> e progetta la strategia risolutiva (l'algoritmo), scegliendo la soluzione più adatta tra varie alternative.</li>
+                        <li><strong>L'Esecutore (Automa / Computer):</strong> È colui che riceve la descrizione del processo risolutivo (il programma) e si limita ad eseguire meccanicamente un'istruzione dopo l'altra, senza interpretare né inventare nulla.</li>
+                    </ul>
+                </div>
+
+                <!-- Diagramma SVG: Dal Problema all'Esecuzione (Spettro di astrazione) -->
+                <div class="diagram-card">
+                    <svg viewBox="0 0 760 155" width="100%" height="auto" role="img" aria-label="Dal linguaggio naturale al linguaggio macchina: minore ambiguità e maggiore espressività">
+                        <defs>
+                            <marker id="arrow-spec" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                            </marker>
+                        </defs>
+
+                        <!-- Freccia superiore: Minore ambiguità -->
+                        <line x1="60" y1="22" x2="700" y2="22" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-spec)"/>
+                        <text x="380" y="15" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#2563EB">MINORE AMBIGUITÀ (RIGORE FORMALE) &rarr;</text>
+
+                        <!-- 4 Blocchi -->
+                        <rect x="40" y="42" width="150" height="65" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+                        <text x="115" y="71" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1E293B">Linguaggio</text>
+                        <text x="115" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1E293B">Naturale</text>
+
+                        <line x1="195" y1="74" x2="218" y2="74" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-spec)"/>
+
+                        <rect x="223" y="42" width="150" height="65" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                        <text x="298" y="71" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1D4ED8">Pseudocodice /</text>
+                        <text x="298" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1D4ED8">Flowchart</text>
+
+                        <line x1="378" y1="74" x2="401" y2="74" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-spec)"/>
+
+                        <rect x="406" y="42" width="150" height="65" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                        <text x="481" y="71" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1D4ED8">Linguaggio di</text>
+                        <text x="481" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1D4ED8">Programmazione</text>
+
+                        <line x1="561" y1="74" x2="584" y2="74" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-spec)"/>
+
+                        <rect x="589" y="42" width="140" height="65" rx="8" fill="#0F172A" stroke="#2563EB" stroke-width="2"/>
+                        <text x="659" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#38BDF8">Linguaggio</text>
+                        <text x="659" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#38BDF8">Macchina (0/1)</text>
+
+                        <!-- Freccia inferiore: Maggiore espressività -->
+                        <line x1="700" y1="130" x2="60" y2="130" stroke="#059669" stroke-width="2" marker-end="url(#arrow-spec)"/>
+                        <text x="380" y="146" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#059669">&larr; MAGGIORE ESPRESSIVITÀ E VICINANZA ALL'UOMO</text>
+                    </svg>
+                    <div class="diagram-caption">Figura 2: Dal pensiero umano all'esecuzione hardware tramite compilazione o interpretazione.</div>
+                </div>
+            </section>
+
+            <!-- SEZIONE 2: DEFINIZIONE DI ALGORITMO ED ESEMPIO DELLA BILANCIA CON LE MONETE -->
+            <section id="definizione" class="lesson-section">
+                <h2>2. Definizione di Algoritmo e Importanza della Strategia</h2>
+
+                <!-- Anteprima Sezione + QR Code Segnaposto a destra sotto h2 (Sezione 01.2) -->
+                <div class="section-overview-card">
+                    <div class="section-overview-meta">
+                        <span class="section-overview-badge">Sezione 01.2 &bull; Efficienza e Complessità</span>
+                        <p class="section-overview-desc">
+                            Definizione formale di algoritmo, esperimento interattivo con l'enigma delle <strong>7 monete</strong> e confronto visivo tra <strong>crescita lineare ($y = n$)</strong> e <strong>logaritmica ($y = \log_2 n$)</strong>.
+                        </p>
+                        <div class="section-overview-tags">
+                            <span class="section-tag-pill">Input &rarr; Output</span>
+                            <span class="section-tag-pill">Simulatore 7 Monete</span>
+                            <span class="section-tag-pill">Curve di Complessità</span>
+                        </div>
+                    </div>
+                    <div class="section-qr-box">
+                        <!-- SOSTITUISCI QUI L'SVG DEL QR CODE DEFINITIVO (Sezione 01.2: #definizione) -->
+                        <svg viewBox="0 0 120 120" role="img" aria-label="QR Code segnaposto Sezione 01.2">
+                            <rect width="120" height="120" rx="6" fill="#FFFFFF"/>
+                            <rect x="10" y="10" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="18" y="18" width="14" height="14" fill="#0F172A"/>
+                            <rect x="80" y="10" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="88" y="18" width="14" height="14" fill="#0F172A"/>
+                            <rect x="10" y="80" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="18" y="88" width="14" height="14" fill="#0F172A"/>
+                            <rect x="48" y="12" width="12" height="8" fill="#0F172A"/>
+                            <rect x="66" y="14" width="8" height="14" fill="#0F172A"/>
+                            <rect x="52" y="26" width="10" height="10" fill="#0F172A"/>
+                            <rect x="12" y="48" width="12" height="12" fill="#0F172A"/>
+                            <rect x="30" y="50" width="10" height="18" fill="#0F172A"/>
+                            <rect x="14" y="66" width="12" height="8" fill="#0F172A"/>
+                            <rect x="46" y="46" width="28" height="28" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                            <text x="60" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10" fill="#2563EB">01.2</text>
+                            <rect x="82" y="48" width="14" height="10" fill="#0F172A"/>
+                            <rect x="98" y="56" width="12" height="14" fill="#0F172A"/>
+                            <rect x="48" y="82" width="10" height="12" fill="#0F172A"/>
+                            <rect x="64" y="82" width="14" height="10" fill="#0F172A"/>
+                            <rect x="84" y="80" width="26" height="10" fill="#0F172A"/>
+                            <rect x="48" y="100" width="22" height="10" fill="#0F172A"/>
+                            <rect x="78" y="96" width="14" height="14" fill="#0F172A"/>
+                            <rect x="98" y="98" width="12" height="12" fill="#0F172A"/>
+                        </svg>
+                        <span class="section-qr-caption">QR Segnaposto<br>Sezione 01.2</span>
+                    </div>
+                </div>
+
+                <p>
+                    Una volta individuata l'idea risolutiva, dobbiamo descriverla in modo che un esecutore automatico possa metterla in pratica senza errori.
+                </p>
+
+                <div class="box-definition">
+                    <span class="box-definition-title">Definizione Formale: Algoritmo</span>
+                    Un <strong>algoritmo</strong> è una sequenza finita, ordinata e non ambigua di istruzioni elementari 
+                    che, a partire da un insieme di dati in ingresso (<em>input</em>), permette di ottenere un risultato 
+                    desiderato (<em>output</em>) in un tempo finito.
+                </div>
+
+                <h3>Perché progettare un buon algoritmo è fondamentale? L'enigma delle 7 monete</h3>
+                <p>
+                    Per lo stesso problema esistono spesso <strong>più algoritmi diversi</strong>: tutti portano alla soluzione corretta, 
+                    ma alcuni sono molto più veloci ed efficienti di altri. Vediamolo con un celebre problema logico.
+                </p>
+
+                <div class="box-problem-note">
+                    <strong>Il Problema:</strong> Hai <strong>7 monete</strong> identiche nell'aspetto, ma <strong>una di esse è falsa</strong> 
+                    e pesa leggermente più delle altre. Hai a disposizione una <strong>bilancia a due piatti</strong>. 
+                    Qual è il procedimento migliore per individuare con certezza la moneta falsa facendo il minor numero possibile di pesate?
+                </div>
+
+                <!-- SIMULATORE INTERATTIVO BILANCIA E 7 MONETE -->
+                <div class="coins-sim-box">
+                    <div class="simulator-header">
+                        <div>
+                            <span class="step-number no-margin">ESPERIMENTO INTERATTIVO ALLA LIM</span>
+                            <h3 class="sim-title">Confronto tra Algoritmi: Bilancia a Due Piatti ($N = 7$)</h3>
+                        </div>
+                        <span class="weigh-counter-pill" id="coins-weigh-counter">Pesate effettuate: 0</span>
+                    </div>
+
+                    <!-- Barra di controllo per il docente -->
+                    <div class="coins-controls">
+                        <div class="control-group">
+                            <label for="fake-coin-select">Posizione moneta falsa:</label>
+                            <select id="fake-coin-select">
+                                <option value="1">Moneta #1 (Caso migliore per Approccio 1)</option>
+                                <option value="4">Moneta #4 (Caso intermedio)</option>
+                                <option value="6" selected>Moneta #6 (Esempio delle slide)</option>
+                                <option value="7">Moneta #7 (Caso peggiore per Approccio 1)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="algo-approach-select">Strategia (Algoritmo):</label>
+                            <select id="algo-approach-select">
+                                <option value="1">Approccio #1: Confronto 1 contro 1 (Lineare)</option>
+                                <option value="2">Approccio #2: Divisione a Gruppi (Logaritmico)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <button type="button" id="btn-coin-step" class="btn btn-primary btn-sm">Esegui Pesata &rarr;</button>
+                            <button type="button" id="btn-coin-reset" class="btn btn-outline btn-sm">Azzera</button>
+                        </div>
+                    </div>
+
+                    <!-- Le 7 Monete numerate -->
+                    <div class="coins-tray" id="coins-tray">
+                        <div class="coin-badge" data-coin="1">1</div>
+                        <div class="coin-badge" data-coin="2">2</div>
+                        <div class="coin-badge" data-coin="3">3</div>
+                        <div class="coin-badge" data-coin="4">4</div>
+                        <div class="coin-badge" data-coin="5">5</div>
+                        <div class="coin-badge" data-coin="6">6</div>
+                        <div class="coin-badge" data-coin="7">7</div>
+                    </div>
+
+                    <!-- Bilancia SVG Dinamica -->
+                    <div class="balance-stage">
+                        <svg id="balance-svg" viewBox="0 0 600 185" width="100%" height="auto" role="img" aria-label="Bilancia a due piatti interattiva">
+                            <!-- Base e colonna centrale -->
+                            <rect x="230" y="162" width="140" height="12" rx="4" fill="#334155"/>
+                            <rect x="293" y="45" width="14" height="117" rx="3" fill="#475569"/>
+                            <circle cx="300" cy="45" r="9" fill="#2563EB"/>
+
+                            <!-- Gruppo Asta + Piatti che ruota in base al peso -->
+                            <g id="balance-beam-group" style="transform-origin: 300px 45px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                                <!-- Asta orizzontale -->
+                                <rect x="120" y="41" width="360" height="8" rx="4" fill="#1E293B"/>
+                                
+                                <!-- Piatto Sinistro -->
+                                <line x1="140" y1="49" x2="105" y2="115" stroke="#64748B" stroke-width="2"/>
+                                <line x1="140" y1="49" x2="175" y2="115" stroke="#64748B" stroke-width="2"/>
+                                <path d="M 85 115 Q 140 135 195 115 Z" fill="#D97706"/>
+                                <text id="left-pan-label" x="140" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13" fill="#1E293B">Vuoto</text>
+
+                                <!-- Piatto Destro -->
+                                <line x1="460" y1="49" x2="425" y2="115" stroke="#64748B" stroke-width="2"/>
+                                <line x1="460" y1="49" x2="495" y2="115" stroke="#64748B" stroke-width="2"/>
+                                <path d="M 405 115 Q 460 135 515 115 Z" fill="#D97706"/>
+                                <text id="right-pan-label" x="460" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13" fill="#1E293B">Vuoto</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Spiegazione dinamica del passo -->
+                    <div class="sim-explanation" id="coins-status-text">
+                        Seleziona la posizione della moneta falsa e l'approccio da testare, poi premi <strong>"Esegui Pesata"</strong>.
+                    </div>
+                </div>
+
+                <!-- Tabella di confronto matematico -->
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Strategia Risolutiva</th>
+                            <th>Caso Migliore</th>
+                            <th>Caso Peggiore ($N = 7$)</th>
+                            <th>Andamento al crescere di $N$</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Approccio #1 (1 contro 1)</strong><br><span class="table-subtext">Confronta la prima moneta con ciascuna delle successive.</span></td>
+                            <td><strong>1 pesata</strong><br><span class="table-subtext">(La falsa è tra le prime due)</span></td>
+                            <td><strong>6 pesate</strong> ($N - 1$)<br><span class="table-subtext">(La falsa è l'ultima moneta)</span></td>
+                            <td><strong>Crescita Lineare:</strong><br>$y = n$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Approccio #2 (A gruppi / Scarto)</strong><br><span class="table-subtext">Pesa 3 vs 3 (tenendone 1 fuori), poi 1 vs 1 sul gruppo pesante.</span></td>
+                            <td><strong>1 pesata</strong><br><span class="table-subtext">(I piatti sono in equilibrio: è quella fuori)</span></td>
+                            <td><strong>2 pesate</strong><br><span class="table-subtext">(Sempre al massimo 2 pesate!)</span></td>
+                            <td><strong>Crescita Logaritmica:</strong><br>$y = \log_2 n$</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- LABORATORIO INTERATTIVO: COSA SIGNIFICA UNA CURVA (y = n vs y = log2 n) -->
+                <h3>Cosa significa "una curva" in Informatica?</h3>
+                <p>
+                    Quando abbiamo solo $N = 7$ monete, fare 6 pesate oppure 2 pesate sembra una differenza piccola. 
+                    Ma cosa succede se le monete diventano <strong>30, 50 o 100</strong> (oppure 1 milione di dati da cercare)? 
+                    In informatica rappresentiamo il numero di operazioni con un <strong>grafico cartesiano</strong>:
+                </p>
+                <ul class="styled-list">
+                    <li>Sull'<strong>asse orizzontale ($x = N$)</strong> mettiamo la quantità di dati in ingresso (il numero di monete).</li>
+                    <li>Sull'<strong>asse verticale ($y$)</strong> mettiamo il numero di operazioni necessarie nel <strong>caso peggiore</strong>.</li>
+                </ul>
+
+                <div class="curves-lab-box">
+                    <div class="simulator-header">
+                        <div>
+                            <span class="step-number no-margin">ESPLORAZIONE GRAFICA INTERATTIVA</span>
+                            <h3 class="sim-title">Confronto tra Curva Lineare ($y = n$) e Logaritmica ($y = \log_2 n$)</h3>
+                        </div>
+                    </div>
+
+                    <!-- Controllo Slider N -->
+                    <div class="slider-control-bar">
+                        <div class="slider-top-row">
+                            <label for="n-coins-slider">Numero di monete (dati in ingresso $N$):</label>
+                            <div class="slider-controls-right">
+                                <div class="preset-pills">
+                                    <button type="button" class="preset-btn" data-n="7">$N = 7$</button>
+                                    <button type="button" class="preset-btn" data-n="16">$N = 16$</button>
+                                    <button type="button" class="preset-btn" data-n="32">$N = 32$</button>
+                                    <button type="button" class="preset-btn" data-n="64">$N = 64$</button>
+                                    <button type="button" class="preset-btn" data-n="100">$N = 100$</button>
+                                </div>
+                                <span class="n-value-badge" id="slider-n-display">N = 7</span>
+                            </div>
+                        </div>
+                        <input type="range" id="n-coins-slider" class="n-slider" min="3" max="100" value="7">
+                    </div>
+
+                    <!-- Piano Cartesiano SVG -->
+                    <div class="chart-stage">
+                        <svg id="complexity-chart-svg" viewBox="0 0 680 310" width="100%" height="auto" role="img" aria-label="Grafico cartesiano che confronta la crescita lineare y=n e logaritmica y=log2(n)">
+                            <!-- Griglia e Assi -->
+                            <g stroke="#E2E8F0" stroke-width="1">
+                                <line x1="70" y1="214" x2="630" y2="214" />
+                                <line x1="70" y1="168" x2="630" y2="168" />
+                                <line x1="70" y1="122" x2="630" y2="122" />
+                                <line x1="70" y1="76" x2="630" y2="76" />
+                                <line x1="70" y1="30" x2="630" y2="30" />
+
+                                <line x1="182" y1="30" x2="182" y2="260" />
+                                <line x1="294" y1="30" x2="294" y2="260" />
+                                <line x1="406" y1="30" x2="406" y2="260" />
+                                <line x1="518" y1="30" x2="518" y2="260" />
+                                <line x1="630" y1="30" x2="630" y2="260" />
+                            </g>
+
+                            <!-- Assi Cartesiani Principali -->
+                            <line x1="70" y1="260" x2="642" y2="260" stroke="#334155" stroke-width="2"/>
+                            <line x1="70" y1="260" x2="70" y2="20" stroke="#334155" stroke-width="2"/>
+
+                            <!-- Etichette Asse Y -->
+                            <text x="60" y="264" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">0</text>
+                            <text x="60" y="218" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">20</text>
+                            <text x="60" y="172" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">40</text>
+                            <text x="60" y="126" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">60</text>
+                            <text x="60" y="80" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">80</text>
+                            <text x="60" y="34" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">100</text>
+                            <text x="20" y="145" text-anchor="middle" transform="rotate(-90 20 145)" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1E293B">Numero di Pesate (y)</text>
+
+                            <!-- Etichette Asse X -->
+                            <text x="70" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">0</text>
+                            <text x="182" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">20</text>
+                            <text x="294" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">40</text>
+                            <text x="406" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">60</text>
+                            <text x="518" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">80</text>
+                            <text x="630" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">100</text>
+                            <text x="350" y="300" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1E293B">Numero di Monete (N)</text>
+
+                            <!-- Curva Completa Sfondo (tratteggiata) -->
+                            <path id="linear-bg-path" fill="none" stroke="#FCA5A5" stroke-width="2" stroke-dasharray="4,4" />
+                            <path id="log-bg-path" fill="none" stroke="#6EE7B7" stroke-width="2" stroke-dasharray="4,4" />
+
+                            <!-- Linea verticale di riferimento sul valore N corrente -->
+                            <line id="current-n-guide" x1="109.2" y1="30" x2="109.2" y2="260" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="3,3" />
+
+                            <!-- Curva Attiva fino a N (solida) -->
+                            <path id="linear-active-path" fill="none" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round" />
+                            <path id="log-active-path" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" />
+
+                            <!-- Punti correnti sulle due curve -->
+                            <circle id="point-linear" cx="109.2" cy="243.9" r="6" fill="#DC2626" stroke="#FFFFFF" stroke-width="2" />
+                            <circle id="point-log" cx="109.2" cy="253.5" r="6" fill="#059669" stroke="#FFFFFF" stroke-width="2" />
+
+                            <!-- Legenda integrata in alto a sinistra del grafico -->
+                            <rect x="85" y="38" width="235" height="54" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+                            <line x1="95" y1="54" x2="120" y2="54" stroke="#DC2626" stroke-width="3.5"/>
+                            <text x="128" y="58" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#991B1B">Approccio #1: Retta y = n</text>
+                            <line x1="95" y1="76" x2="120" y2="76" stroke="#059669" stroke-width="3.5"/>
+                            <text x="128" y="80" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#065F46">Approccio #2: Curva y = log₂(n)</text>
+                        </svg>
+                    </div>
+
+                    <!-- Schede numeriche affiancate -->
+                    <div class="curves-metrics-grid">
+                        <div class="metric-card-linear">
+                            <span class="metric-title">Approccio #1 &bull; Crescita Lineare ($y = n$)</span>
+                            <div class="metric-value" id="linear-steps-out">7 operazioni</div>
+                            <p class="metric-desc">
+                                La retta sale in diagonale: se raddoppi le monete, <strong>raddoppia il tempo</strong> necessario.
+                            </p>
+                        </div>
+                        <div class="metric-card-log">
+                            <span class="metric-title">Approccio #2 &bull; Crescita Logaritmica ($y = \log_2 n$)</span>
+                            <div class="metric-value" id="log-steps-out">3 operazioni</div>
+                            <p class="metric-desc">
+                                La curva si appiattisce subito: anche con 100 monete servono solo <strong>7 operazioni</strong>!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEZIONE 3: PROPRIETÀ FONDAMENTALI + ESERCIZI COLLASSABILI -->
+            <section id="proprieta" class="lesson-section">
+                <h2>3. Le Proprietà Fondamentali</h2>
+
+                <!-- Anteprima Sezione + QR Code Segnaposto a destra sotto h2 (Sezione 01.3) -->
+                <div class="section-overview-card">
+                    <div class="section-overview-meta">
+                        <span class="section-overview-badge">Sezione 01.3 &bull; Requisiti Formali</span>
+                        <p class="section-overview-desc">
+                            I 5 requisiti indispensabili affinché una sequenza di istruzioni sia un vero algoritmo: <strong>finitezza, non ambiguità, eseguibilità, determinismo e generalità</strong>.
+                        </p>
+                        <div class="section-overview-tags">
+                            <span class="section-tag-pill">Finitezza</span>
+                            <span class="section-tag-pill">Non Ambiguità</span>
+                            <span class="section-tag-pill">Determinismo</span>
+                            <span class="section-tag-pill">Generalità</span>
+                        </div>
+                    </div>
+                    <div class="section-qr-box">
+                        <!-- SOSTITUISCI QUI L'SVG DEL QR CODE DEFINITIVO (Sezione 01.3: #proprieta) -->
+                        <svg viewBox="0 0 120 120" role="img" aria-label="QR Code segnaposto Sezione 01.3">
+                            <rect width="120" height="120" rx="6" fill="#FFFFFF"/>
+                            <rect x="10" y="10" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="18" y="18" width="14" height="14" fill="#0F172A"/>
+                            <rect x="80" y="10" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="88" y="18" width="14" height="14" fill="#0F172A"/>
+                            <rect x="10" y="80" width="30" height="30" fill="none" stroke="#0F172A" stroke-width="5"/>
+                            <rect x="18" y="88" width="14" height="14" fill="#0F172A"/>
+                            <rect x="48" y="12" width="8" height="12" fill="#0F172A"/>
+                            <rect x="62" y="12" width="12" height="8" fill="#0F172A"/>
+                            <rect x="52" y="28" width="14" height="8" fill="#0F172A"/>
+                            <rect x="12" y="48" width="14" height="10" fill="#0F172A"/>
+                            <rect x="32" y="48" width="8" height="14" fill="#0F172A"/>
+                            <rect x="12" y="64" width="18" height="8" fill="#0F172A"/>
+                            <rect x="46" y="46" width="28" height="28" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+                            <text x="60" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10" fill="#2563EB">01.3</text>
+                            <rect x="80" y="48" width="12" height="12" fill="#0F172A"/>
+                            <rect x="98" y="48" width="12" height="18" fill="#0F172A"/>
+                            <rect x="48" y="80" width="16" height="8" fill="#0F172A"/>
+                            <rect x="70" y="82" width="8" height="12" fill="#0F172A"/>
+                            <rect x="84" y="82" width="26" height="8" fill="#0F172A"/>
+                            <rect x="48" y="96" width="26" height="14" fill="#0F172A"/>
+                            <rect x="80" y="96" width="10" height="14" fill="#0F172A"/>
+                            <rect x="96" y="96" width="14" height="14" fill="#0F172A"/>
+                        </svg>
+                        <span class="section-qr-caption">QR Segnaposto<br>Sezione 01.3</span>
+                    </div>
+                </div>
+
+                <p>
+                    Affinché un procedimento possa essere definito rigorosamente un algoritmo, deve soddisfare cinque requisiti imprescindibili:
+                </p>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th class="col-prop-name">Proprietà</th>
+                            <th>Significato e Requisito Logico</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. Finitezza</strong></td>
+                            <td>Il numero di istruzioni che compongono l'algoritmo deve essere finito, e la sua esecuzione deve terminare dopo un numero finito di passi.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Non ambiguità</strong></td>
+                            <td>Ogni istruzione deve avere un'unica interpretazione possibile, chiara e precisa per l'esecutore, senza lasciare spazio a dubbi.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Eseguibilità</strong></td>
+                            <td>L'esecutore deve possedere gli strumenti e le capacità per svolgere effettivamente ogni singola operazione elementare richiesta.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. Determinismo</strong></td>
+                            <td>A parità di dati in ingresso (input), l'algoritmo deve produrre sempre lo stesso identico risultato (output) ad ogni esecuzione.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. Generalità / Completezza</strong></td>
+                            <td>L'algoritmo non deve risolvere un singolo caso particolare, ma un'intera classe di problemi simili gestendo tutti i casi possibili.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="box-warning">
+                    <strong>Attenzione all'errore più comune (Ambiguità e Loop):</strong><br>
+                    Un'istruzione come <em>"Prepararsi"</em> o <em>"Aggiungi un po' di sale"</em> viola la proprietà di <strong>non ambiguità</strong> (cosa significa esattamente "prepararsi"?). 
+                    Allo stesso modo, una procedura che ripete un'operazione senza una condizione di uscita viola la <strong>finitezza</strong>, 
+                    generando un ciclo infinito (<em>loop</em>).
+                </div>
+
+                <!-- PANNELLO COLLASSABILE (ACCORDION) PER IL DOCENTE -->
+                <details class="teacher-accordion">
+                    <summary>
+                        <span>Esercizi di Consolidamento: Analisi delle Proprietà (Discussione in Classe)</span>
+                        <span class="accordion-summary-right">
+                            <span class="accordion-badge">5 Casi Pratici</span>
+                            <span class="accordion-icon">&#9660;</span>
+                        </span>
+                    </summary>
+                    <div class="accordion-body">
+                        <p class="accordion-intro">
+                            <strong>Istruzioni per l'attività:</strong> Leggi ciascuno dei seguenti procedimenti e individua quale proprietà fondamentale viene violata motivando la risposta.
+                        </p>
+
+                        <!-- Esercizio 1 -->
+                        <div class="exercise-item">
+                            <div class="exercise-header">
+                                <span class="exercise-tag">CASO 01</span>
+                                <strong>L'algoritmo "Vai a scuola!"</strong>
+                            </div>
+                            <div class="exercise-prompt">
+                                Nella sequenza per andare a scuola inseriamo l'istruzione generica <code>"Prepararsi"</code> tra <em>"Lavarsi i denti"</em> e <em>"Vestirsi"</em>:
+                                <span class="exercise-code-snippet">1. Alzarsi dal letto<br>2. Fare colazione<br>3. Prepararsi<br>4. Uscire di casa</span>
+                                Perché questa modifica rende l'algoritmo non valido per un esecutore automatico?
+                            </div>
+                            <details class="solution-toggle">
+                                <summary>Mostra analisi e soluzione</summary>
+                                <div class="solution-content">
+                                    <strong>Viola la proprietà di NON AMBIGUITÀ.</strong> L'istruzione <em>"Prepararsi"</em> è generica e interpretabile in modi diversi: significa preparare lo zaino, fare un caffè o pettinarsi? Ogni azione deve essere elementare e univoca.
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Esercizio 2 -->
+                        <div class="exercise-item">
+                            <div class="exercise-header">
+                                <span class="exercise-tag">CASO 02</span>
+                                <strong>Il contatore infinito</strong>
+                            </div>
+                            <div class="exercise-prompt">
+                                Osserva la seguente sequenza di istruzioni:
+                                <span class="exercise-code-snippet">1. Imposta contatore &larr; 1<br>2. Scrivi sul foglio il valore di contatore<br>3. Aumenta contatore di 1 (contatore &larr; contatore + 1)<br>4. Torna al passo 2</span>
+                                Quale requisito fondamentale viene a mancare?
+                            </div>
+                            <details class="solution-toggle">
+                                <summary>Mostra analisi e soluzione</summary>
+                                <div class="solution-content">
+                                    <strong>Viola la proprietà di FINITEZZA.</strong> Sebbene le istruzioni scritte siano solo 4, l'esecuzione non termina mai perché manca una condizione di arresto. L'esecutore resta bloccato in un ciclo infinito.
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Esercizio 3 -->
+                        <div class="exercise-item">
+                            <div class="exercise-header">
+                                <span class="exercise-tag">CASO 03</span>
+                                <strong>Il calcolo dell'area "rigido"</strong>
+                            </div>
+                            <div class="exercise-prompt">
+                                Uno studente scrive questo procedimento per calcolare l'area di un triangolo:
+                                <span class="exercise-code-snippet">1. INIZIO<br>2. Calcola area &larr; (10 * 4) / 2<br>3. Comunica in output il valore 20<br>4. FINE</span>
+                                Il procedimento termina e produce un risultato esatto (20), ma presenta un grave difetto progettuale. Quale?
+                            </div>
+                            <details class="solution-toggle">
+                                <summary>Mostra analisi e soluzione</summary>
+                                <div class="solution-content">
+                                    <strong>Viola la proprietà di GENERALITÀ.</strong> Non acquisisce alcun dato in input dall'esterno: risolve soltanto un unico caso particolare (base 10 e altezza 4), risultando inutile per qualsiasi altro triangolo.
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Esercizio 4 -->
+                        <div class="exercise-item">
+                            <div class="exercise-header">
+                                <span class="exercise-tag">CASO 04</span>
+                                <strong>L'estrazione casuale</strong>
+                            </div>
+                            <div class="exercise-prompt">
+                                Considera questa procedura:
+                                <span class="exercise-code-snippet">1. Leggi un numero intero N in input.<br>2. Lancia una moneta: se esce testa somma 5 a N, se esce croce sottrai 5 a N.<br>3. Stampa il risultato.</span>
+                                Se eseguiamo questa procedura due volte fornendo sempre in input <code>N = 10</code>, quale proprietà risulta compromessa?
+                            </div>
+                            <details class="solution-toggle">
+                                <summary>Mostra analisi e soluzione</summary>
+                                <div class="solution-content">
+                                    <strong>Viola la proprietà di DETERMINISMO.</strong> A parità di input (<code>N = 10</code>), l'esecuzione può produrre risultati diversi (15 oppure 5) a seconda di un evento casuale esterno.
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Esercizio 5 -->
+                        <div class="exercise-item">
+                            <div class="exercise-header">
+                                <span class="exercise-tag">CASO 05</span>
+                                <strong>La divisione proibita</strong>
+                            </div>
+                            <div class="exercise-prompt">
+                                Analizza il seguente algoritmo per il calcolo del rapporto tra due numeri:
+                                <span class="exercise-code-snippet">1. Leggi il numero A<br>2. Leggi il numero B<br>3. Calcola R &larr; A / B<br>4. Stampa R</span>
+                                Cosa accade se l'utente inserisce <code>A = 12</code> e <code>B = 0</code>? Quale proprietà viene violata in quel caso?
+                            </div>
+                            <details class="solution-toggle">
+                                <summary>Mostra analisi e soluzione</summary>
+                                <div class="solution-content">
+                                    <strong>Viola la proprietà di ESEGUIBILITÀ (e Completezza).</strong> La divisione per zero è un'operazione matematicamente indefinita che l'esecutore non è in grado di compiere, e l'algoritmo non prevede alcun caso alternativo per gestire <code>B = 0</code>.
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </details>
+            </section>
+
+            <!-- Navigazione tra le lezioni -->
+            <nav class="lesson-nav-footer" aria-label="Navigazione tra i moduli">
+                <a href="../index.html" class="btn btn-outline">
+                    &larr; Torna all'indice di Informatica
+                </a>
+                <a href="02-variabili-ram.html" class="btn btn-primary">
+                    Modulo 02: Variabili, Scatole e RAM &rarr;
+                </a>
+            </nav>
+
+        </div>
+    </main>
+
+    <!-- Piè di pagina -->
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <div>
+                <strong>Laboratorio Digitale</strong> &mdash; Materiale didattico ad uso degli studenti.
+            </div>
+            <div>
+                <a href="index.html">Indice Informatica</a> &bull; <a href="../index.html">Home</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script per Simulatore Bilancia & Grafico Curve -->
+    <script>
+        /* =========================================================
+           1. SIMULATORE BILANCIA E 7 MONETE
+           ========================================================= */
+        (function() {
+            const fakeSelect = document.getElementById('fake-coin-select');
+            const approachSelect = document.getElementById('algo-approach-select');
+            const btnStep = document.getElementById('btn-coin-step');
+            const btnReset = document.getElementById('btn-coin-reset');
+            const weighCounter = document.getElementById('coins-weigh-counter');
+            const statusText = document.getElementById('coins-status-text');
+            const beamGroup = document.getElementById('balance-beam-group');
+            const leftLabel = document.getElementById('left-pan-label');
+            const rightLabel = document.getElementById('right-pan-label');
+            const coinBadges = document.querySelectorAll('.coin-badge');
+
+            let weighCount = 0;
+            let stepIndex = 0;
+            let done = false;
+            let candidateGroup = [];
+
+            function resetCoinsSim() {
+                weighCount = 0;
+                stepIndex = 0;
+                done = false;
+                candidateGroup = [];
+                weighCounter.textContent = 'Pesate effettuate: 0';
+                beamGroup.style.transform = 'rotate(0deg)';
+                leftLabel.textContent = 'Vuoto';
+                rightLabel.textContent = 'Vuoto';
+                btnStep.disabled = false;
+                btnStep.style.opacity = '1';
+
+                const fakeId = parseInt(fakeSelect.value, 10);
+                coinBadges.forEach(badge => {
+                    const id = parseInt(badge.dataset.coin, 10);
+                    badge.classList.remove('is-fake-revealed', 'eliminated', 'found-winner');
+                    if (id === fakeId) {
+                        badge.classList.add('is-fake-revealed');
+                    }
+                });
+
+                statusText.innerHTML = `Moneta falsa nascosta impostata sulla <strong>#${fakeId}</strong> (evidenziata in grigio per il docente). Premi <strong>"Esegui Pesata"</strong>.`;
+            }
+
+            function markEliminated(idsToKeep) {
+                coinBadges.forEach(badge => {
+                    const id = parseInt(badge.dataset.coin, 10);
+                    if (!idsToKeep.includes(id)) {
+                        badge.classList.add('eliminated');
+                    }
+                });
+            }
+
+            function markWinner(winnerId) {
+                done = true;
+                btnStep.disabled = true;
+                btnStep.style.opacity = '0.6';
+                coinBadges.forEach(badge => {
+                    const id = parseInt(badge.dataset.coin, 10);
+                    badge.classList.remove('is-fake-revealed');
+                    if (id === winnerId) {
+                        badge.classList.add('found-winner');
+                    } else {
+                        badge.classList.add('eliminated');
+                    }
+                });
+            }
+
+            btnStep.addEventListener('click', function() {
+                if (done) return;
+                const fakeId = parseInt(fakeSelect.value, 10);
+                const approach = approachSelect.value;
+
+                if (approach === '1') {
+                    stepIndex++;
+                    const targetCoin = stepIndex + 1;
+                    weighCount++;
+                    weighCounter.textContent = `Pesate effettuate: ${weighCount}`;
+                    leftLabel.textContent = `Moneta #1`;
+                    rightLabel.textContent = `Moneta #${targetCoin}`;
+
+                    if (fakeId === 1) {
+                        beamGroup.style.transform = 'rotate(-9deg)';
+                        markWinner(1);
+                        statusText.innerHTML = `<strong>Pesata ${weighCount}:</strong> Confronto #1 vs #${targetCoin}. Il piatto sinistro scende! La moneta falsa è la <strong>#1</strong> (trovata in ${weighCount} pesata).`;
+                    } else if (fakeId === targetCoin) {
+                        beamGroup.style.transform = 'rotate(9deg)';
+                        markWinner(targetCoin);
+                        statusText.innerHTML = `<strong>Pesata ${weighCount}:</strong> Confronto #1 vs #${targetCoin}. Il piatto destro scende! La moneta falsa è la <strong>#${targetCoin}</strong> (trovata in ${weighCount} pesate).`;
+                    } else {
+                        beamGroup.style.transform = 'rotate(0deg)';
+                        const badgeToEliminate = document.querySelector(`.coin-badge[data-coin="${targetCoin}"]`);
+                        if (badgeToEliminate) badgeToEliminate.classList.add('eliminated');
+                        statusText.innerHTML = `<strong>Pesata ${weighCount}:</strong> Confronto #1 vs #${targetCoin}. I piatti sono in equilibrio: nessuna delle due è falsa. Devo continuare!`;
+                    }
+                } else {
+                    stepIndex++;
+                    if (stepIndex === 1) {
+                        weighCount++;
+                        weighCounter.textContent = `Pesate effettuate: ${weighCount}`;
+                        leftLabel.textContent = `Gruppo [1, 2, 3]`;
+                        rightLabel.textContent = `Gruppo [4, 5, 6]`;
+
+                        if (fakeId === 7) {
+                            beamGroup.style.transform = 'rotate(0deg)';
+                            markWinner(7);
+                            statusText.innerHTML = `<strong>Pesata 1 (Caso migliore!):</strong> Confronto [1,2,3] vs [4,5,6]. I piatti sono in perfetto equilibrio! Significa che la moneta falsa è sicuramente la <strong>#7</strong> rimasta fuori. Trovata con <strong>1 sola pesata</strong>!`;
+                        } else if (fakeId <= 3) {
+                            beamGroup.style.transform = 'rotate(-9deg)';
+                            candidateGroup = [1, 2, 3];
+                            markEliminated(candidateGroup);
+                            statusText.innerHTML = `<strong>Pesata 1:</strong> Confronto [1,2,3] vs [4,5,6]. Scende il piatto sinistro: la falsa è nel gruppo <strong>[1, 2, 3]</strong> (scartate 4 monete in un colpo solo!). Premi ancora per l'ultima pesata.`;
+                        } else {
+                            beamGroup.style.transform = 'rotate(9deg)';
+                            candidateGroup = [4, 5, 6];
+                            markEliminated(candidateGroup);
+                            statusText.innerHTML = `<strong>Pesata 1:</strong> Confronto [1,2,3] vs [4,5,6]. Scende il piatto destro: la falsa è nel gruppo <strong>[4, 5, 6]</strong> (scartate 4 monete in un colpo solo!). Premi ancora per l'ultima pesata.`;
+                        }
+                    } else if (stepIndex === 2) {
+                        weighCount++;
+                        weighCounter.textContent = `Pesate effettuate: ${weighCount}`;
+                        const c1 = candidateGroup[0];
+                        const c2 = candidateGroup[1];
+                        const c3 = candidateGroup[2];
+                        leftLabel.textContent = `Moneta #${c1}`;
+                        rightLabel.textContent = `Moneta #${c2}`;
+
+                        if (fakeId === c1) {
+                            beamGroup.style.transform = 'rotate(-9deg)';
+                            markWinner(c1);
+                            statusText.innerHTML = `<strong>Pesata 2:</strong> Confronto #${c1} vs #${c2} (tenendo fuori #${c3}). Scende il piatto sinistro: la moneta falsa è la <strong>#${c1}</strong>! Trovata in sole <strong>2 pesate</strong>.`;
+                        } else if (fakeId === c2) {
+                            beamGroup.style.transform = 'rotate(9deg)';
+                            markWinner(c2);
+                            statusText.innerHTML = `<strong>Pesata 2:</strong> Confronto #${c1} vs #${c2} (tenendo fuori #${c3}). Scende il piatto destro: la moneta falsa è la <strong>#${c2}</strong>! Trovata in sole <strong>2 pesate</strong>.`;
+                        } else {
+                            beamGroup.style.transform = 'rotate(0deg)';
+                            markWinner(c3);
+                            statusText.innerHTML = `<strong>Pesata 2:</strong> Confronto #${c1} vs #${c2}. Sono in equilibrio! Quindi la falsa è per forza la terza moneta rimasta fuori: la <strong>#${c3}</strong>! Trovata in sole <strong>2 pesate</strong>.`;
+                        }
+                    }
+                }
+            });
+
+            btnReset.addEventListener('click', resetCoinsSim);
+            fakeSelect.addEventListener('change', resetCoinsSim);
+            approachSelect.addEventListener('change', resetCoinsSim);
+
+            resetCoinsSim();
+        })();
+
+        /* =========================================================
+           2. GRAFICO INTERATTIVO CURVE DI COMPLESSITÀ (y=n vs y=log2 n)
+           ========================================================= */
+        (function() {
+            const slider = document.getElementById('n-coins-slider');
+            const nDisplay = document.getElementById('slider-n-display');
+            const presetBtns = document.querySelectorAll('.preset-btn');
+
+            const linearBgPath = document.getElementById('linear-bg-path');
+            const logBgPath = document.getElementById('log-bg-path');
+            const linearActivePath = document.getElementById('linear-active-path');
+            const logActivePath = document.getElementById('log-active-path');
+
+            const guideLine = document.getElementById('current-n-guide');
+            const ptLinear = document.getElementById('point-linear');
+            const ptLog = document.getElementById('point-log');
+
+            const linearOut = document.getElementById('linear-steps-out');
+            const logOut = document.getElementById('log-steps-out');
+
+            const originX = 70;
+            const originY = 260;
+            const widthPx = 560;
+            const heightPx = 230;
+
+            function toSvgX(n) {
+                return originX + (n / 100) * widthPx;
+            }
+            function toSvgY(y) {
+                return originY - (y / 100) * heightPx;
+            }
+
+            function buildCurvePaths(maxN) {
+                let dLin = '';
+                let dLog = '';
+                for (let n = 1; n <= maxN; n++) {
+                    const x = toSvgX(n).toFixed(1);
+                    const yLin = toSvgY(n).toFixed(1);
+                    const yLogVal = Math.log2(n);
+                    const yLog = toSvgY(yLogVal).toFixed(1);
+                    if (n === 1) {
+                        dLin += `M ${x} ${yLin}`;
+                        dLog += `M ${x} ${yLog}`;
+                    } else {
+                        dLin += ` L ${x} ${yLin}`;
+                        dLog += ` L ${x} ${yLog}`;
+                    }
+                }
+                return { dLin, dLog };
+            }
+
+            const fullPaths = buildCurvePaths(100);
+            linearBgPath.setAttribute('d', fullPaths.dLin);
+            logBgPath.setAttribute('d', fullPaths.dLog);
+
+            function updateChart(nVal) {
+                const n = parseInt(nVal, 10);
+                nDisplay.textContent = `N = ${n}`;
+
+                const activePaths = buildCurvePaths(n);
+                linearActivePath.setAttribute('d', activePaths.dLin);
+                logActivePath.setAttribute('d', activePaths.dLog);
+
+                const curX = toSvgX(n);
+                const curYLin = toSvgY(n);
+                const logExact = Math.log2(n);
+                const logCeil = Math.ceil(logExact);
+                const curYLog = toSvgY(logExact);
+
+                guideLine.setAttribute('x1', curX);
+                guideLine.setAttribute('x2', curX);
+
+                ptLinear.setAttribute('cx', curX);
+                ptLinear.setAttribute('cy', curYLin);
+
+                ptLog.setAttribute('cx', curX);
+                ptLog.setAttribute('cy', curYLog);
+
+                linearOut.textContent = `${n} pesate`;
+                logOut.textContent = `${logCeil} pesate (log₂(${n}) ≈ ${logExact.toFixed(1)})`;
+            }
+
+            slider.addEventListener('input', function() {
+                updateChart(this.value);
+            });
+
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetN = this.dataset.n;
+                    slider.value = targetN;
+                    updateChart(targetN);
+                });
+            });
+
+            updateChart(7);
+        })();
+    </script>
+
+</body>
+</html>
